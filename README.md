@@ -83,6 +83,15 @@ openssl x509 -req \
 -days 3650 -sha256 \
 -extfile certificados/client.ext
 
+### 7. Criação do client.pfx para conseguir acessar o server pelo navegador
+
+openssl pkcs12 -export \
+-out certificados/client.pfx \
+-inkey certificados/client.key \
+-in certificados/client.crt \
+-certfile certificados/ca.crt \
+-name "Cliente"
+
 ## Como executar o servidor TLS
 
 
@@ -112,3 +121,8 @@ No terminal, acesse a pasta raiz do projeto e execute:
 Para sair do ambiente virtual depois de utilizar o projeto:
 
     deactivate
+
+
+### 3. Salvando certificados
+
+digite certmgr.msc na barra de pesquisa do windows e importe o cliente.pfx na pasta pessoal/certificados e arquivo ca.crt na pasta Autoridades de certificação confiáveis/certificados
