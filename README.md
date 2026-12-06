@@ -1,128 +1,203 @@
-# TLS
+# TLS — Comunicação segura com TLS 1.3
 
-## Criação dos certificados
+## Integrantes
 
-### 1. Instalação do OpenSSL
+- Letícia Ramos Fernandes
+- Otávio Inácio de Oliveira
 
-    sudo apt install openssl
+## 1. Criação dos certificados
 
-### 2. Gerar chave da CA
+### Instalação do OpenSSL
 
-    openssl genrsa -out certificados/ca.key 4096
+```bash
+sudo apt install openssl
+```
 
-### 3. Gerar certificado da CA
+### Gerar chave privada da CA
 
-    openssl req -x509 -new -nodes \
-    -key certificados/ca.key \
-    -sha256 -days 3650 \
-    -out certificados/ca.crt \
-    -subj "/CN=Letícia e Otávio" \
-    -addext "basicConstraints=critical,CA:TRUE" \
-    -addext "keyUsage=critical,keyCertSign,cRLSign"
+```bash
+openssl genrsa -out certificados/ca.key 4096
+```
 
-### 4. Criar chaves privadas e certificaos do servidor e cliente
+### Gerar certificado da CA
 
-Servidor:
+```bash
+openssl req -x509 -new -nodes \
+-key certificados/ca.key \
+-sha256 -days 3650 \
+-out certificados/ca.crt \
+-subj "/CN=Leticia e Otavio" \
+-addext "basicConstraints=critical,CA:TRUE" \
+-addext "keyUsage=critical,keyCertSign,cRLSign"
+```
 
-    openssl genrsa -out certificados/server.key 4096
-    
-    openssl req -new \
-    -key certificados/server.key \
-    -out certificados/server.csr \
-    -subj "/CN=Servidor"
+### Criar chaves privadas e solicitações de certificados
 
-Cliente:
+**Servidor:**
 
-    openssl genrsa -out certificados/client.key 4096
+```bash
+openssl genrsa -out certificados/server.key 4096
 
-    openssl req -new \
-    -key certificados/client.key \
-    -out certificados/client.csr \
-    -subj "/CN=Otávio"
+openssl req -new \
+-key certificados/server.key \
+-out certificados/server.csr \
+-subj "/CN=Servidor"
+```
 
-### 5. Definir extensões dos certificados
+**Cliente:**
 
-Servidor:
+```bash
+openssl genrsa -out certificados/client.key 4096
 
-    cat > certificados/server.ext <<'EOF'
-    basicConstraints=critical,CA:FALSE
-    keyUsage=critical,digitalSignature,keyEncipherment
-    extendedKeyUsage=serverAuth
-    subjectAltName=IP:192.168.18.37
-    EOF
+openssl req -new \
+-key certificados/client.key \
+-out certificados/client.csr \
+-subj "/CN=Otavio"
+```
 
-Cliente:
+### Definir extensões dos certificados
 
-    cat > certificados/client.ext <<'EOF'
-    basicConstraints=critical,CA:FALSE
-    keyUsage=critical,digitalSignature,keyEncipherment
-    extendedKeyUsage=clientAuth
-    EOF
+**Servidor:**
 
-### 6. Assinar os certificados
+```bash
+cat > certificados/server.ext <<'EOF'
+basicConstraints=critical,CA:FALSE
+keyUsage=critical,digitalSignature,keyEncipherment
+extendedKeyUsage=serverAuth
+subjectAltName=IP:192.168.18.37
+EOF
+```
 
-Servidor:
+**Cliente:**
 
-    openssl x509 -req \
-    -in certificados/server.csr \
-    -CA certificados/ca.crt \
-    -CAkey certificados/ca.key \
-    -CAcreateserial \
-    -out certificados/server.crt \
-    -days 3650 -sha256 \
-    -extfile certificados/server.ext
+```bash
+cat > certificados/client.ext <<'EOF'
+basicConstraints=critical,CA:FALSE
+keyUsage=critical,digitalSignature,keyEncipherment
+extendedKeyUsage=clientAuth
+EOF
+```
 
-Cliente:
+### Assinar os certificados com a CA
 
-    openssl x509 -req \
-    -in certificados/client.csr \
-    -CA certificados/ca.crt \
-    -CAkey certificados/ca.key \
-    -CAserial certificados/ca.srl \
-    -out certificados/client.crt \
-    -days 3650 -sha256 \
-    -extfile certificados/client.ext
+**Servidor:**
 
-### 7. Criação do client.pfx para conseguir acessar o server pelo navegador
+```bash
+openssl x509 -req \
+-in certificados/server.csr \
+-CA certificados/ca.crt \
+-CAkey certificados/ca.key \
+-CAcreateserial \
+-out certificados/server.crt \
+-days 3650 -sha256 \
+-extfile certificados/server.ext
+```
 
-    openssl pkcs12 -export \
-    -out certificados/client.pfx \
-    -inkey certificados/client.key \
-    -in certificados/client.crt \
-    -certfile certificados/ca.crt \
-    -name "Cliente"
+**Cliente:**
 
-## Como executar o servidor TLS
+```bash
+openssl x509 -req \
+-in certificados/client.csr \
+-CA certificados/ca.crt \
+-CAkey certificados/ca.key \
+-CAserial certificados/ca.srl \
+-out certificados/client.crt \
+-days 3650 -sha256 \
+-extfile certificados/client.ext
+```
 
+### Criar o arquivo client.pfx
 
-### 1. Pré-requisitos
+O arquivo PFX contém o certificado e a chave privada do cliente, permitindo sua utilização no navegador.
 
-* Python 3 e Flask instalado.
-* Certificados digitais gerados e armazenados na pasta certificados/.
+```bash
+openssl pkcs12 -export \
+-out certificados/client.pfx \
+-inkey certificados/client.key \
+-in certificados/client.crt \
+-certfile certificados/ca.crt \
+-name "Cliente"
+```
+
+**Senha do keystore:** `1234`
+
+---
+
+## 2. Como executar o servidor TLS
+
+### Pré-requisitos
+
+- Python 3 instalado.
+- Flask.
+- Certificados digitais gerados e armazenados na pasta `certificados/`.
+
+Para verificar a versão do Python:
+
+```bash
+python --version
+```
+
+### Criar e ativar o ambiente virtual
 
 Na pasta raiz do projeto, crie o ambiente virtual (caso ainda não exista):
 
-    python -m venv venv
+```bash
+python -m venv venv
+```
 
-E ative o ambiente (Linux):
+Ative o ambiente virtual no Linux/WSL:
 
-    source venv/bin/activate
+```bash
+source venv/bin/activate
+```
 
-Instale a dependência:
+### Instalar as dependências
 
-    pip install flask
+Com o ambiente virtual ativado:
 
-### 2. Executar o servidor
+```bash
+pip install flask
+```
 
-No terminal, acesse a pasta raiz do projeto e execute:
+### Executar o servidor
 
-    python main.py
+Na pasta raiz do projeto, execute:
 
-Para sair do ambiente virtual depois de utilizar o projeto:
+```bash
+python main.py
+```
 
-    deactivate
+O servidor será iniciado na porta `4433`, utilizando TLS 1.3.
 
+Para encerrar o servidor, pressione `Ctrl + C`.
 
-### 3. Salvando certificados
+Para sair do ambiente virtual:
 
-digite certmgr.msc na barra de pesquisa do windows e importe o cliente.pfx na pasta pessoal/certificados e o arquivo ca.crt na pasta Autoridades de certificação confiáveis/certificados
+```bash
+deactivate
+```
+
+---
+
+## 3. Importação dos certificados no Windows
+
+Para acessar o servidor pelo navegador, é necessário importar os certificados no Windows.
+
+1. Digite `certmgr.msc` na barra de pesquisa do Windows.
+2. Importe o arquivo `client.pfx` em **Pessoal → Certificados**.
+3. Informe a senha do keystore: `1234`.
+4. Importe o arquivo `ca.crt` em **Autoridades de Certificação Raiz Confiáveis → Certificados**.
+
+## 4. Acessar o servidor
+
+Com o servidor em execução, acesse pelo navegador:
+
+```text
+https://127.0.0.1:4433/
+```
+
+Para acessar pela rede local, utilize o IP da máquina que está executando o servidor:
+
+```text
+https://192.168.18.37:4433/
+```
