@@ -125,4 +125,4 @@ Para sair do ambiente virtual depois de utilizar o projeto:
 
 ### 3. Salvando certificados
 
-digite certmgr.msc na barra de pesquisa do windows e importe o cliente.pfx na pasta pessoal/certificados e arquivo ca.crt na pasta Autoridades de certificação confiáveis/certificados
+digite certmgr.msc na barra de pesquisa do windows e importe o cliente.pfx na pasta pessoal/certificados e o arquivo ca.crt na pasta Autoridades de certificação confiáveis/certificados
