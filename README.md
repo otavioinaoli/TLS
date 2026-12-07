@@ -92,7 +92,7 @@ Para que o navegador confie no servidor e envie o certificado do cliente durante
 Com o servidor em execução, abra o navegador e acesse o IP da máquina servidora na porta `4433`:
 
 ```text
-https://192.168.18.37:4433/
+https://<IP-DA-MAQUINA>:4433
 ```
 
 Selecione o certificado do cliente (**Otavio**) quando o navegador solicitar. Caso nenhum certificado ou um certificado não confiável seja enviado, a conexão será recusada e o servidor exibirá o erro no terminal.

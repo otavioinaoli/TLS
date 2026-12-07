@@ -16,15 +16,16 @@ context = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
 
 # Informa qual é o certificado do servidor (server.crt)
 # e qual é a chave privada correspondente (server.key)
-context.load_cert_chain("certificados/server.crt", "certificados/server.key")
+for arquivo_certificado in glob.glob("certificados/server/*.crt"):
+    arquivo_chave = arquivo_certificado.replace(".crt", ".key")
+    context.load_cert_chain(arquivo_certificado, arquivo_chave)
+    print(f"Certificado carregado: {arquivo_certificado}")
+    print(f"Chave carregada: {arquivo_chave}")
 
 # Informa quais CAs são confiáveis para validar os certificados dos clientes
-context.load_verify_locations("certificados/ca.crt") # CA principal
-
-# Carrega CAs adicionais
-for arquivo_ca in glob.glob("certificados/cas_adicionais/*.*"):
+for arquivo_ca in glob.glob("certificados/ca/*.crt*"):
     context.load_verify_locations(arquivo_ca)
-    print(f"CA adicional carregada: {arquivo_ca}")
+    print(f"CA carregada: {arquivo_ca}")
 
 # Exige que o cliente apresente um certificado válido
 # Certificados ausentes ou não confiáveis serão rejeitados
